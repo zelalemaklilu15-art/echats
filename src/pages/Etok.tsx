@@ -134,17 +134,17 @@ const Etok = () => {
 
   return (
     <div className="etok-shell fixed inset-0 z-40 flex flex-col bg-background text-foreground safe-x">
-      <header className="etok-header pointer-events-none absolute inset-x-0 top-0 z-30 bg-gradient-to-b from-background/80 to-transparent [&_button]:pointer-events-auto">
-        <div className="mx-auto flex w-full max-w-3xl items-center gap-3 px-4 pb-2 pt-3">
-          <Button variant="ghost" size="icon" aria-label="Back to Echat" title="Back to Echat" onClick={() => navigate("/chats")} className="shrink-0 rounded-full border border-border/50"><ArrowLeft /></Button>
+      <header className="etok-header pointer-events-none absolute inset-x-0 top-0 z-30 bg-gradient-to-b from-media-scrim/70 via-media-scrim/30 to-transparent text-media-foreground [&_button]:pointer-events-auto">
+        <div className="mx-auto flex w-full max-w-3xl items-center gap-2 px-3 pb-1 pt-2">
+          <Button variant="ghost" size="icon" aria-label="Back to Echat" title="Back to Echat" onClick={() => navigate("/chats")} className="shrink-0 rounded-full"><ArrowLeft /></Button>
           <div className="flex min-w-0 flex-1 items-center gap-2.5">
-            <img src={logoImage} alt="" className="h-9 w-9 rounded-full object-cover" />
-            <h1 className="text-xl font-bold">Echat <span className="text-primary">eTok</span></h1>
+            <img src={logoImage} alt="" className="h-7 w-7 rounded-full object-cover" />
+            <h1 className="text-lg font-bold">Echat <span className="text-primary">eTok</span></h1>
           </div>
           <Button variant="ghost" size="icon" aria-label="Search eTok" title="Search eTok" onClick={() => navigate("/etok/search")}><Search /></Button>
           <Button variant="ghost" size="icon" aria-label="Notification settings" title="Notification settings" onClick={() => navigate("/notification-settings")}><Bell /></Button>
         </div>
-        <nav aria-label="Video categories" className="scrollbar-hide mx-auto flex max-w-3xl gap-2 overflow-x-auto px-4 pb-3">
+        <nav aria-label="Video categories" className="scrollbar-hide mx-auto flex max-w-3xl gap-1.5 overflow-x-auto px-3 pb-2">
           {[
             { id: "fyp", label: "For You", icon: Flame },
             { id: "following", label: "Following", icon: Users },
@@ -152,7 +152,7 @@ const Etok = () => {
             { id: "live", label: "Live", icon: Radio },
           ].map(tab => (
             <Button key={tab.id} variant={activeTab === tab.id ? "default" : "ghost"}
-              aria-pressed={activeTab === tab.id} className="shrink-0 rounded-full px-3 text-xs"
+              aria-pressed={activeTab === tab.id} className="h-8 shrink-0 rounded-full px-3 text-xs backdrop-blur-sm"
               onClick={() => tab.id === "live" ? navigate("/etok/live") : tab.id === "trending" ? navigate("/etok/search") : setActiveTab(tab.id as FeedTab)}>
               <tab.icon className={cn(tab.id === "live" && "text-cosmic-magenta")} />{tab.label}
             </Button>

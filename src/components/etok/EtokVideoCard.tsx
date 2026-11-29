@@ -218,30 +218,14 @@ export function EtokVideoCard({ video, currentUserId, isActive, index, muted, on
   return (
     <article className="etok-video-card relative h-full w-full snap-start overflow-hidden bg-surface-lowest select-none" onClick={handleTap} aria-label="Video">
       {video.videoUrl && !videoError ? (
-        <video ref={videoRef} src={video.videoUrl} className="absolute inset-0 h-full w-full object-contain" loop playsInline muted={muted} preload="metadata"
+        <video ref={videoRef} src={video.videoUrl} className="absolute inset-0 h-full w-full object-cover" loop playsInline muted={muted} preload="metadata"
           onTimeUpdate={handleTimeUpdate} onCanPlay={handleCanPlay} onError={handleError} onWaiting={() => setVideoLoading(true)} onPlaying={() => setVideoLoading(false)} />
       ) : <div className="absolute inset-0 bg-surface-lowest" />}
       <div className="etok-video-shade pointer-events-none absolute inset-0" />
       {videoLoading && !videoError && video.videoUrl && <div className="pointer-events-none absolute inset-0 flex items-center justify-center"><RefreshCw className="h-7 w-7 animate-spin text-primary" /></div>}
       {videoError && <div className="absolute inset-0 flex items-center justify-center"><Button variant="outline" onClick={handleRetry}><RefreshCw />Retry video</Button></div>}
 
-      <div className="absolute inset-x-0 top-[112px] z-10 flex items-center gap-2 px-3" onClick={e => e.stopPropagation()}>
-        <Button variant="ghost" aria-label="View creator profile" title="View creator profile" onClick={() => navigate(`/etok/profile/${video.authorId}`)} className="h-11 min-w-0 flex-1 justify-start gap-2 px-0 text-media-foreground hover:bg-transparent">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-primary/50 bg-surface-high">
-            {author?.avatar ? <img src={author.avatar} alt="" className="h-full w-full object-cover" /> : <User className="!h-5 !w-5 text-primary" />}
-          </span>
-          <span className="min-w-0 text-left">
-            <span className="block truncate text-sm font-semibold">{author?.displayName || "Hidden profile"}</span>
-            <span className="block truncate text-[10px] font-normal text-media-foreground/70">{author?.username ? `@${author.username} · ` : ""}{video.createdAt && !Number.isNaN(Date.parse(video.createdAt)) ? formatDistanceToNowStrict(new Date(video.createdAt), { addSuffix: true }) : ""}</span>
-          </span>
-        </Button>
-        {video.authorId !== currentUserId && <Button variant={following ? "ghost" : "default"} size="icon" aria-label={following ? "Unfollow creator" : "Follow creator"} title={following ? "Unfollow creator" : "Follow creator"} disabled={followPending} onClick={handleFollow} className={cn("shrink-0 rounded-full", following && "text-primary bg-media-scrim/60")}>
-          {following ? <Check /> : <Plus />}
-        </Button>}
-        <Button variant="ghost" size="icon" aria-label="Video options" title="Video options" onClick={() => setShowMore(true)} className="shrink-0 text-media-foreground"><MoreHorizontal /></Button>
-      </div>
-
-      <div className="absolute left-3 top-[164px] z-10 flex items-center gap-2" onClick={e => e.stopPropagation()}>
+      <div className="etok-sound absolute right-3 z-10 flex flex-row-reverse items-center gap-2" onClick={e => e.stopPropagation()}>
         <Button variant="ghost" size="icon" aria-label={muted ? "Unmute video" : "Mute video"} title={muted ? "Unmute video" : "Mute video"}
           className="rounded-full bg-media-scrim/70 text-media-foreground hover:bg-media-scrim/90" onClick={() => { tapHandlerRef.current?.cancel(); toggleSound(); }}>
           {muted ? <VolumeX /> : <Volume2 />}
@@ -258,13 +242,28 @@ export function EtokVideoCard({ video, currentUserId, isActive, index, muted, on
         </motion.div>}
       </AnimatePresence>
 
-      <div className="etok-action-rail absolute bottom-4 right-2 z-10 flex flex-col items-center gap-2" onClick={e => e.stopPropagation()}>
+      <div className="etok-action-rail absolute bottom-6 right-2 z-10 flex flex-col items-center gap-2" onClick={e => e.stopPropagation()}>
         <ActionBtn icon={<Heart className={cn("!h-6 !w-6", liked ? "fill-cosmic-magenta text-cosmic-magenta" : "text-media-foreground")} />} label={formatCount(likeCount)} name={liked ? "Unlike video" : "Like video"} disabled={likePending} onClick={handleLike} />
         <ActionBtn icon={<MessageCircle className="!h-6 !w-6" />} label={formatCount(commentCount)} name="Comments" onClick={() => setShowComments(true)} />
         <ActionBtn icon={<Share2 className="!h-6 !w-6" />} label={formatCount(video.shares)} name="Share video" onClick={() => setShowShare(true)} />
         <ActionBtn icon={saved ? <BookmarkCheck className="!h-6 !w-6 text-tertiary" /> : <Bookmark className="!h-6 !w-6" />} label={saved ? "Saved" : "Save"} name={saved ? "Unsave video" : "Save video"} disabled={savePending} onClick={() => void handleSave()} />
       </div>
-      <div className="etok-caption absolute bottom-4 left-3 right-20 z-10 text-media-foreground" onClick={e => e.stopPropagation()}>
+      <div className="etok-caption absolute bottom-6 left-3 right-20 z-10 text-media-foreground" onClick={e => e.stopPropagation()}>
+      <div className="mb-2 flex items-center gap-2">
+          <Button variant="ghost" aria-label="View creator profile" title="View creator profile" onClick={() => navigate(`/etok/profile/${video.authorId}`)} className="h-11 min-w-0 max-w-[70%] justify-start gap-2 px-0 text-media-foreground hover:bg-transparent">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-primary/50 bg-surface-high">
+              {author?.avatar ? <img src={author.avatar} alt="" className="h-full w-full object-cover" /> : <User className="!h-5 !w-5 text-primary" />}
+            </span>
+            <span className="min-w-0 text-left">
+              <span className="block truncate text-sm font-semibold">{author?.displayName || "Hidden profile"}</span>
+              <span className="block truncate text-[10px] font-normal text-media-foreground/70">{author?.username ? `@${author.username} · ` : ""}{video.createdAt && !Number.isNaN(Date.parse(video.createdAt)) ? formatDistanceToNowStrict(new Date(video.createdAt), { addSuffix: true }) : ""}</span>
+            </span>
+          </Button>
+          {video.authorId !== currentUserId && <Button variant={following ? "ghost" : "default"} size="sm" aria-label={following ? "Unfollow creator" : "Follow creator"} title={following ? "Unfollow creator" : "Follow creator"} disabled={followPending} onClick={handleFollow} className={cn("shrink-0 rounded-full", following && "text-primary bg-media-scrim/60")}>
+            {following ? <><Check />Following</> : <><Plus />Follow</>}
+          </Button>}
+          <Button variant="ghost" size="icon" aria-label="Video options" title="Video options" onClick={() => setShowMore(true)} className="ml-auto shrink-0 text-media-foreground"><MoreHorizontal /></Button>
+        </div>
         {video.isSponsored && <span className="mb-2 inline-block text-[10px] text-tertiary">Sponsored</span>}
         <Button variant="ghost" aria-label="Expand video description" aria-expanded={descExpanded} onClick={() => setDescExpanded(!descExpanded)} className="h-auto min-h-0 w-full whitespace-normal justify-start p-0 text-left text-media-foreground hover:bg-transparent">
           <span className={cn("block max-h-28 overflow-y-auto break-words text-sm leading-relaxed", !descExpanded && "line-clamp-2")}>{renderHashtagDescription()}</span>
