@@ -1,7 +1,7 @@
 // @ts-nocheck
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Search, Radio, RefreshCw, ArrowLeft, Flame, Users, TrendingUp, Bell, Film, MessageSquare, ArrowUpRight } from "lucide-react";
+import { Search, Radio, RefreshCw, ArrowLeft, Flame, Users, TrendingUp, Bell, Film } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
@@ -134,7 +134,7 @@ const Etok = () => {
 
   return (
     <div className="etok-shell fixed inset-0 z-40 flex flex-col bg-background text-foreground safe-x">
-      <header className="etok-header shrink-0 border-b border-primary/10">
+      <header className="etok-header pointer-events-none absolute inset-x-0 top-0 z-30 bg-gradient-to-b from-background/80 to-transparent [&_button]:pointer-events-auto">
         <div className="mx-auto flex w-full max-w-3xl items-center gap-3 px-4 pb-2 pt-3">
           <Button variant="ghost" size="icon" aria-label="Back to Echat" title="Back to Echat" onClick={() => navigate("/chats")} className="shrink-0 rounded-full border border-border/50"><ArrowLeft /></Button>
           <div className="flex min-w-0 flex-1 items-center gap-2.5">
@@ -160,7 +160,7 @@ const Etok = () => {
         </nav>
       </header>
 
-      <div className="relative mx-auto w-full max-w-3xl min-h-0 flex-1 px-3 pt-3">
+      <div className="relative mx-auto w-full max-w-3xl min-h-0 flex-1">
         <AnimatePresence>
           {(pullY > 0 || refreshing) && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
@@ -172,7 +172,7 @@ const Etok = () => {
             </motion.div>
           )}
         </AnimatePresence>
-        <div ref={containerRef} data-testid="etok-feed" className="etok-feed scrollbar-hide h-full overflow-y-auto rounded-lg"
+        <div ref={containerRef} data-testid="etok-feed" className="etok-feed scrollbar-hide h-full overflow-y-auto"
           onTouchStart={handleTouchStart} onTouchMove={handleTouchMove} onTouchEnd={handleTouchEnd}>
           {loading ? (
             <div className="flex h-full flex-col items-center justify-center gap-4 bg-card">
@@ -193,11 +193,6 @@ const Etok = () => {
             <EtokVideoCard key={video.id} video={video} currentUserId={currentUserId} isActive={idx === activeIndex} index={idx} muted={muted} onMuteToggle={() => setMuted(m => !m)} />
           ))}
         </div>
-      </div>
-      <div className="mx-auto flex w-full max-w-3xl shrink-0 items-center gap-3 px-4 py-2">
-        <MessageSquare className="h-5 w-5 shrink-0 text-cosmic-cyan" />
-        <p className="min-w-0 flex-1 truncate text-xs text-muted-foreground">Connect people. Share moments.</p>
-        <Button variant="ghost" size="sm" onClick={() => navigate("/chats")} className="gap-1 px-2 text-primary">Chat <ArrowUpRight /></Button>
       </div>
       <EtokBottomNav inFlow />
     </div>

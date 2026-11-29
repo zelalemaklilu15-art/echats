@@ -216,7 +216,7 @@ export function EtokVideoCard({ video, currentUserId, isActive, index, muted, on
   };
 
   return (
-    <article className="etok-video-card relative h-full w-full snap-start overflow-hidden rounded-lg border border-primary/15 bg-surface-lowest select-none" onClick={handleTap} aria-label="Video">
+    <article className="etok-video-card relative h-full w-full snap-start overflow-hidden bg-surface-lowest select-none" onClick={handleTap} aria-label="Video">
       {video.videoUrl && !videoError ? (
         <video ref={videoRef} src={video.videoUrl} className="absolute inset-0 h-full w-full object-contain" loop playsInline muted={muted} preload="metadata"
           onTimeUpdate={handleTimeUpdate} onCanPlay={handleCanPlay} onError={handleError} onWaiting={() => setVideoLoading(true)} onPlaying={() => setVideoLoading(false)} />
@@ -225,7 +225,7 @@ export function EtokVideoCard({ video, currentUserId, isActive, index, muted, on
       {videoLoading && !videoError && video.videoUrl && <div className="pointer-events-none absolute inset-0 flex items-center justify-center"><RefreshCw className="h-7 w-7 animate-spin text-primary" /></div>}
       {videoError && <div className="absolute inset-0 flex items-center justify-center"><Button variant="outline" onClick={handleRetry}><RefreshCw />Retry video</Button></div>}
 
-      <div className="absolute inset-x-0 top-0 z-10 flex items-center gap-2 p-3" onClick={e => e.stopPropagation()}>
+      <div className="absolute inset-x-0 top-[112px] z-10 flex items-center gap-2 px-3" onClick={e => e.stopPropagation()}>
         <Button variant="ghost" aria-label="View creator profile" title="View creator profile" onClick={() => navigate(`/etok/profile/${video.authorId}`)} className="h-11 min-w-0 flex-1 justify-start gap-2 px-0 text-media-foreground hover:bg-transparent">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-primary/50 bg-surface-high">
             {author?.avatar ? <img src={author.avatar} alt="" className="h-full w-full object-cover" /> : <User className="!h-5 !w-5 text-primary" />}
@@ -241,7 +241,7 @@ export function EtokVideoCard({ video, currentUserId, isActive, index, muted, on
         <Button variant="ghost" size="icon" aria-label="Video options" title="Video options" onClick={() => setShowMore(true)} className="shrink-0 text-media-foreground"><MoreHorizontal /></Button>
       </div>
 
-      <div className="absolute left-3 top-[68px] z-10 flex items-center gap-2" onClick={e => e.stopPropagation()}>
+      <div className="absolute left-3 top-[164px] z-10 flex items-center gap-2" onClick={e => e.stopPropagation()}>
         <Button variant="ghost" size="icon" aria-label={muted ? "Unmute video" : "Mute video"} title={muted ? "Unmute video" : "Mute video"}
           className="rounded-full bg-media-scrim/70 text-media-foreground hover:bg-media-scrim/90" onClick={() => { tapHandlerRef.current?.cancel(); toggleSound(); }}>
           {muted ? <VolumeX /> : <Volume2 />}
