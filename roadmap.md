@@ -1,5 +1,10 @@
 # Cosmic Obsidian redesign
 
+## Current request — eTok loading speed
+- [x] Separate feed metadata from video downloads; prioritize visible playback and prefetch only its successor.
+- [x] Add short-lived viewer-scoped memory reuse without persistent media URLs or privacy bypasses.
+- [x] Run focused regression tests and signed-in playback/navigation checks (16 tests; playback, unmute, next video and return from chats verified).
+
 ## Current request — original eTok experience
 - [ ] Redesign the existing feed, creator overlays and controls using the uploaded visual reference and Cosmic tokens.
 - [ ] Refresh category navigation and shared bottom navigation, preserving existing destinations and actions.

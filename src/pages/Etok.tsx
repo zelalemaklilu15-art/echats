@@ -5,7 +5,8 @@ import { Search, Radio, RefreshCw, ArrowLeft, Flame, Users, TrendingUp, Bell, Fi
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
-import { fetchFYPVideos, fetchFollowingVideos, fetchVideoById, subscribeToPublicEtokVideos, type EtokVideo } from "@/lib/etokService";
+import { fetchEtokFeed, subscribeToPublicEtokVideos, type EtokVideo } from "@/lib/etokService";
+import { shouldLoadFeedMedia } from "@/lib/etokFeedLoading";
 import { EtokVideoCard } from "@/components/etok/EtokVideoCard";
 import { EtokBottomNav } from "@/components/etok/EtokBottomNav";
 import { Button } from "@/components/ui/button";
@@ -26,6 +27,7 @@ const Etok = () => {
   const [activeTab, setActiveTab] = useState<FeedTab>("fyp");
   const [videos, setVideos] = useState<EtokVideo[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [readyVideoId, setReadyVideoId] = useState<string | null>(null);
   const [muted, setMuted] = useState(true);
   const [loading, setLoading] = useState(true);
 
@@ -51,13 +53,7 @@ const Etok = () => {
     if (showLoading) { setLoading(true); setVideos([]); }
     setLoadError(false);
     try {
-      let data = activeTab === "fyp"
-        ? await fetchFYPVideos()
-        : await fetchFollowingVideos(currentUserId);
-      if (focusVideoId) {
-        const focusedVideo = await fetchVideoById(focusVideoId);
-        if (focusedVideo) data = [focusedVideo, ...data.filter(v => v.id !== focusedVideo.id)];
-      }
+      const data = await fetchEtokFeed(currentUserId, activeTab, focusVideoId, !showLoading);
       if (generation !== requestGeneration.current) return;
       setVideos(data);
     } catch (e) {
@@ -70,6 +66,7 @@ const Etok = () => {
   useEffect(() => {
     loadVideos(true);
     setActiveIndex(0);
+    setReadyVideoId(null);
     containerRef.current?.scrollTo({ top: 0 });
     return () => { requestGeneration.current += 1; };
   }, [loadVideos]);
@@ -78,7 +75,7 @@ const Etok = () => {
     if (activeTab !== "fyp") return;
     return subscribeToPublicEtokVideos(video => {
       setVideos(prev => [video, ...prev.filter(v => v.id !== video.id)].slice(0, 50));
-    });
+    }, true);
   }, [activeTab]);
 
   useEffect(() => {
@@ -190,7 +187,7 @@ const Etok = () => {
               </Button>
             </div>
           ) : videos.map((video, idx) => (
-            <EtokVideoCard key={video.id} video={video} currentUserId={currentUserId} isActive={idx === activeIndex} index={idx} muted={muted} onMuteToggle={() => setMuted(m => !m)} />
+            <EtokVideoCard key={video.id} video={video} currentUserId={currentUserId} isActive={idx === activeIndex} index={idx} muted={muted} onMuteToggle={() => setMuted(m => !m)} lazyMedia shouldLoadMedia={shouldLoadFeedMedia(idx, activeIndex, readyVideoId === videos[activeIndex]?.id)} onMediaReady={() => setReadyVideoId(video.id)} />
           ))}
         </div>
       </div>

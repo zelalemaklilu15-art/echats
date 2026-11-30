@@ -18,6 +18,7 @@ import { formatDistanceToNowStrict } from "date-fns";
 import { reportContentAsync, REPORT_REASONS } from "@/lib/etokPrivacyService";
 import { createPortal } from "react-dom";
 import { createVideoTapHandler } from "@/lib/etokPlayback";
+import { resolveFeatureMedia } from "@/lib/featureMedia";
 
 interface EtokVideoCardProps {
   video: EtokVideo;
@@ -26,9 +27,12 @@ interface EtokVideoCardProps {
   index: number;
   muted: boolean;
   onMuteToggle: () => void;
+  lazyMedia?: boolean;
+  shouldLoadMedia?: boolean;
+  onMediaReady?: () => void;
 }
 
-export function EtokVideoCard({ video, currentUserId, isActive, index, muted, onMuteToggle }: EtokVideoCardProps) {
+export function EtokVideoCard({ video, currentUserId, isActive, index, muted, onMuteToggle, lazyMedia = false, shouldLoadMedia = true, onMediaReady }: EtokVideoCardProps) {
   const author = video.author;
   const navigate = useNavigate();
   const [saved, setSaved] = useState(false);
@@ -78,6 +82,24 @@ export function EtokVideoCard({ video, currentUserId, isActive, index, muted, on
   const [videoError, setVideoError] = useState(false);
   const [paused, setPaused] = useState(false);
   const [showPauseIcon, setShowPauseIcon] = useState(false);
+  const [mediaUrl, setMediaUrl] = useState(lazyMedia ? '' : video.videoUrl);
+  const [mediaRetry, setMediaRetry] = useState(0);
+  useEffect(() => {
+    if (!lazyMedia) { setMediaUrl(video.videoUrl); return; }
+    let active = true;
+    setMediaUrl('');
+    if (!shouldLoadMedia) return;
+    setVideoLoading(true); setVideoError(false);
+    void resolveFeatureMedia(video.videoUrl, 'etok-videos').then(url => {
+      if (!active) return;
+      if (url) setMediaUrl(url);
+      else { setVideoError(true); setVideoLoading(false); }
+    });
+    return () => { active = false; };
+  }, [lazyMedia, shouldLoadMedia, video.videoUrl, currentUserId, mediaRetry]);
+  useEffect(() => {
+    if (isActive && mediaUrl && videoRef.current?.readyState >= 3) onMediaReady?.();
+  }, [isActive, mediaUrl]);
 
   const likeBusy = useRef(false);
   const [likePending, setLikePending] = useState(false);
@@ -117,7 +139,7 @@ export function EtokVideoCard({ video, currentUserId, isActive, index, muted, on
     } else {
       el.pause();
     }
-  }, [isActive, paused]);
+  }, [isActive, paused, mediaUrl]);
 
   useEffect(() => {
     const el = videoRef.current;
@@ -131,7 +153,7 @@ export function EtokVideoCard({ video, currentUserId, isActive, index, muted, on
     setProgress(el.currentTime / el.duration);
   };
 
-  const handleCanPlay = () => { setVideoLoading(false); setVideoError(false); };
+  const handleCanPlay = () => { setVideoLoading(false); setVideoError(false); if (isActive) onMediaReady?.(); };
   const handleError = () => { setVideoLoading(false); setVideoError(true); };
 
   const toggleSound = () => {
@@ -201,6 +223,7 @@ export function EtokVideoCard({ video, currentUserId, isActive, index, muted, on
     e.stopPropagation();
     setVideoError(false);
     setVideoLoading(true);
+    if (lazyMedia) setMediaRetry(value => value + 1);
     videoRef.current?.load();
   };
 
@@ -217,8 +240,8 @@ export function EtokVideoCard({ video, currentUserId, isActive, index, muted, on
 
   return (
     <article className="etok-video-card relative h-full w-full snap-start overflow-hidden bg-surface-lowest select-none" onClick={handleTap} aria-label="Video">
-      {video.videoUrl && !videoError ? (
-        <video ref={videoRef} src={video.videoUrl} className="absolute inset-0 h-full w-full object-cover" loop playsInline muted={muted} preload="metadata"
+      {mediaUrl && !videoError ? (
+        <video ref={videoRef} src={mediaUrl} className="absolute inset-0 h-full w-full object-cover" loop playsInline muted={muted} preload={isActive ? "auto" : "metadata"}
           onTimeUpdate={handleTimeUpdate} onCanPlay={handleCanPlay} onError={handleError} onWaiting={() => setVideoLoading(true)} onPlaying={() => setVideoLoading(false)} />
       ) : <div className="absolute inset-0 bg-surface-lowest" />}
       <div className="etok-video-shade pointer-events-none absolute inset-0" />
@@ -284,7 +307,7 @@ export function EtokVideoCard({ video, currentUserId, isActive, index, muted, on
         </section>
       </div>, document.body)}
       <AnimatePresence>{showComments && <EtokComments video={video} currentUserId={currentUserId} onClose={() => setShowComments(false)} onCommentAdded={() => setCommentCount(c => c + 1)} onCommentDeleted={() => setCommentCount(c => Math.max(0, c - 1))} />}</AnimatePresence>
-      <AnimatePresence>{showShare && <EtokShareSheet video={video} currentUserId={currentUserId} onClose={() => { setShowShare(false); readSaved(); }} />}</AnimatePresence>
+      <AnimatePresence>{showShare && <EtokShareSheet video={{ ...video, videoUrl: mediaUrl }} currentUserId={currentUserId} onClose={() => { setShowShare(false); readSaved(); }} />}</AnimatePresence>
     </article>
   );
 }

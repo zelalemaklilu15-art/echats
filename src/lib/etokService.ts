@@ -2,6 +2,11 @@
 import { resolveFeatureMedia } from '@/lib/featureMedia';
 import { supabase } from "@/integrations/supabase/client";
 import { getAccessProfile, getAccessProfiles, hiddenProfile, searchAccessProfiles } from '@/lib/profileAccess';
+import { PROFILE_ACCESS_EVENT } from '@/lib/profileAccess';
+import { createFeedCache } from '@/lib/etokFeedLoading';
+
+const feedCache = createFeedCache<EtokVideo[]>();
+window.addEventListener(PROFILE_ACCESS_EVENT, () => feedCache.clear());
 
 /* ═══════════════════════════════════════════
    Types
@@ -123,7 +128,7 @@ function mapComment(row: any): EtokComment {
   };
 }
 
-async function hydrateVideos(rows: any[] | null | undefined): Promise<EtokVideo[]> {
+async function hydrateVideos(rows: any[] | null | undefined, lazyMedia = false): Promise<EtokVideo[]> {
   const list = rows ?? [];
   const authorIds = [...new Set(list.map(r => r.author_id).filter(Boolean))];
   const profilesById = new Map<string, EtokUser>();
@@ -132,8 +137,8 @@ async function hydrateVideos(rows: any[] | null | undefined): Promise<EtokVideo[
     (data ?? []).forEach(p => profilesById.set(p.id, mapUser(p)));
   }
   return Promise.all(list.map(async row => ({ ...mapVideo(row),
-    videoUrl: await resolveFeatureMedia(row.video_url, 'etok-videos') ?? '',
-    thumbnailUrl: await resolveFeatureMedia(row.thumbnail_url, 'etok-videos'),
+    videoUrl: lazyMedia ? row.video_url : await resolveFeatureMedia(row.video_url, 'etok-videos') ?? '',
+    thumbnailUrl: lazyMedia ? row.thumbnail_url : await resolveFeatureMedia(row.thumbnail_url, 'etok-videos'),
     author: profilesById.get(row.author_id) ?? mapUser(hiddenProfile(row.author_id)),
   })));
 }
@@ -153,7 +158,7 @@ async function hydrateComments(rows: any[] | null | undefined): Promise<EtokComm
    Video queries
    ═══════════════════════════════════════════ */
 
-export async function fetchFYPVideos(): Promise<EtokVideo[]> {
+export async function fetchFYPVideos(lazyMedia = false): Promise<EtokVideo[]> {
   const { data, error } = await supabase
     .from("etok_videos")
     .select("*")
@@ -161,10 +166,10 @@ export async function fetchFYPVideos(): Promise<EtokVideo[]> {
     .order("created_at", { ascending: false })
     .limit(50);
   if (error) throw error;
-  return hydrateVideos(data);
+  return hydrateVideos(data, lazyMedia);
 }
 
-export async function fetchFollowingVideos(userId: string): Promise<EtokVideo[]> {
+export async function fetchFollowingVideos(userId: string, lazyMedia = false): Promise<EtokVideo[]> {
   // Get who user follows
   const { data: follows, error: followsError } = await supabase
     .from("etok_follows")
@@ -182,7 +187,7 @@ export async function fetchFollowingVideos(userId: string): Promise<EtokVideo[]>
     .order("created_at", { ascending: false })
     .limit(50);
   if (error) throw error;
-  return hydrateVideos(data);
+  return hydrateVideos(data, lazyMedia);
 }
 
 export async function fetchUserVideos(userId: string): Promise<EtokVideo[]> {
@@ -196,18 +201,34 @@ export async function fetchUserVideos(userId: string): Promise<EtokVideo[]> {
   return hydrateVideos(data);
 }
 
-export async function fetchVideoById(videoId: string): Promise<EtokVideo | null> {
+export async function fetchVideoById(videoId: string, lazyMedia = false): Promise<EtokVideo | null> {
   const { data, error } = await supabase
     .from("etok_videos")
     .select("*")
     .eq("id", videoId)
     .maybeSingle();
   if (error || !data) return null;
-  const [video] = await hydrateVideos([data]);
+  const [video] = await hydrateVideos([data], lazyMedia);
   return video ?? null;
 }
 
-export function subscribeToPublicEtokVideos(onNew: (video: EtokVideo) => void) {
+export async function fetchEtokFeed(viewerId: string, tab: 'fyp' | 'following', focusId?: string | null, refresh = false): Promise<EtokVideo[]> {
+  if (!viewerId) return [];
+  const key = JSON.stringify([viewerId, tab, focusId]);
+  const cached = refresh ? undefined : feedCache.get(key);
+  if (cached) return cached;
+  const started = feedCache.generation();
+  let videos = tab === 'fyp' ? await fetchFYPVideos(true) : await fetchFollowingVideos(viewerId, true);
+  if (focusId) {
+    const focused = videos.find(v => v.id === focusId) ?? await fetchVideoById(focusId, true);
+    if (focused) videos = [focused, ...videos.filter(v => v.id !== focusId)];
+  }
+  if (started !== feedCache.generation()) return [];
+  feedCache.set(key, videos, started);
+  return videos;
+}
+
+export function subscribeToPublicEtokVideos(onNew: (video: EtokVideo) => void, lazyMedia = false) {
   const channel = supabase
     .channel("etok-public-videos")
     .on("postgres_changes", {
@@ -216,7 +237,7 @@ export function subscribeToPublicEtokVideos(onNew: (video: EtokVideo) => void) {
       table: "etok_videos",
       filter: "privacy=eq.everyone",
     }, async (payload: any) => {
-      const video = await fetchVideoById(payload.new.id);
+      const video = await fetchVideoById(payload.new.id, lazyMedia);
       if (video) onNew(video);
     })
     .subscribe();
