@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { QRCodeSVG } from "qrcode.react";
 import { type EtokVideo, formatCount, isVideoSaved, setVideoSaved, recordVideoInteractionAsync } from "@/lib/etokService";
-import { shareContent } from "@/lib/native";
+import { shareContent, publicOrigin } from "@/lib/native";
 
 interface EtokShareSheetProps {
   video: EtokVideo;
@@ -31,7 +31,7 @@ export function EtokShareSheet({ video, currentUserId, onClose }: EtokShareSheet
   const [showQr, setShowQr] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const link = `${window.location.origin}/etok?video=${encodeURIComponent(video.id)}`;
+  const link = `${publicOrigin()}/etok?video=${encodeURIComponent(video.id)}`;
   const [busy, setBusy] = useState(false);
   const version = useRef(0);
   const saveLock = useRef(false);

@@ -456,7 +456,7 @@ const GroupChat = () => {
         // invite link
         if (userId) {
           const link = getOrCreateInviteLink(groupId, userId);
-          setInviteLink(`https://echat.chat/join/${link.code}`);
+          setInviteLink(`https://echats.site/join/${link.code}`);
         }
       } catch (e) { console.error(e); toast.error('Failed to load group'); }
       finally { setLoading(false); }
@@ -751,7 +751,7 @@ const GroupChat = () => {
                 <DropdownMenuItem onClick={() => {
                   if (groupId && userId) {
                     const link = getOrCreateInviteLink(groupId, userId);
-                    const url = `https://echat.chat/join/${link.code}`;
+                    const url = `https://echats.site/join/${link.code}`;
                     navigator.clipboard.writeText(url);
                     toast.success("Invite link copied!");
                   }
@@ -1031,7 +1031,7 @@ const GroupChat = () => {
                   <button onClick={() => {
                     if (groupId && userId) {
                       const link = revokeInviteLink(groupId, userId);
-                      setInviteLink(`https://echat.chat/join/${link.code}`);
+                      setInviteLink(`https://echats.site/join/${link.code}`);
                       toast.success("Link revoked");
                     }
                   }} className="text-muted-foreground hover:text-foreground p-1"><RefreshCw className="h-3.5 w-3.5" /></button>

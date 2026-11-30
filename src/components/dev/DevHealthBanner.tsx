@@ -163,7 +163,7 @@ export function DevHealthBanner() {
           <div className="flex items-center gap-3">
             <Activity className="h-3 w-3 text-primary" />
             <span className="text-slate-500">DEV</span>
-            <span className="text-cyan-400">Lovable Cloud</span>
+            <span className="text-cyan-400">Echat Cloud</span>
             <span className={authColor}>
               {authStatus === 'authenticated' ? '● Auth OK' : authStatus === 'unauthenticated' ? '○ No Auth' : '◌ Checking'}
             </span>
@@ -186,8 +186,8 @@ export function DevHealthBanner() {
             <div className="flex items-center gap-2 pb-2 border-b border-slate-700">
               <CheckCircle className="h-3.5 w-3.5 text-green-400" />
               <span className="text-slate-400">Backend:</span>
-              <span className="text-cyan-400 font-semibold">Lovable Cloud</span>
-              <span className="text-slate-500">(Managed Supabase)</span>
+              <span className="text-cyan-400 font-semibold">Echat Cloud</span>
+              <span className="text-slate-500">(Managed)</span>
             </div>
 
             {/* Auth Section */}

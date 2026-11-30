@@ -1,3 +1,4 @@
+import { publicOrigin } from "@/lib/native";
 import { useEffect, useState } from "react";
 import { AtSign, Copy, Check } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -23,7 +24,7 @@ export function CommunityUsername({ kind, id, canEdit }: { kind: "channel" | "gr
     return () => { alive = false; };
   }, [kind, id]);
 
-  const link = current ? `${window.location.origin}/${kind === "channel" ? "c" : "g"}/${current}` : "";
+  const link = current ? `${publicOrigin()}/${kind === "channel" ? "c" : "g"}/${current}` : "";
   const clean = value.trim().toLowerCase().replace(/^@/, "");
   const valid = clean === "" || RE.test(clean);
 

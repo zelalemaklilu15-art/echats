@@ -60,7 +60,7 @@ export function isUsernameAvailable(username: string): boolean {
 }
 
 export function generateShareLink(username: string): string {
-  return `echat.app/u/${username.toLowerCase().trim()}`;
+  return `echats.site/u/${username.toLowerCase().trim()}`;
 }
 
 export function searchByUsername(query: string): Array<{ username: string; userId: string }> {

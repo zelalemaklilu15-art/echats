@@ -339,7 +339,7 @@ const ChannelView = () => {
                   {!isOwner && <DropdownMenuItem onClick={handleSubscribeToggle} data-testid="menu-subscribe-toggle">
                     <Megaphone className="h-4 w-4 mr-2" />{subscribed ? "Unsubscribe" : "Subscribe"}
                   </DropdownMenuItem>}
-                  <DropdownMenuItem onClick={async () => { try { await navigator.clipboard.writeText(`${window.location.origin}/channel/${encodeURIComponent(id ?? '')}`); toast.success("Link copied!"); } catch { toast.error("Could not copy link"); } }}>
+                  <DropdownMenuItem onClick={async () => { try { await navigator.clipboard.writeText(`${publicOrigin()}/channel/${encodeURIComponent(id ?? '')}`); toast.success("Link copied!"); } catch { toast.error("Could not copy link"); } }}>
                     <Share2 className="h-4 w-4 mr-2" /> Share Channel
                   </DropdownMenuItem>
                   {isOwner && scheduledPosts.length > 0 && (

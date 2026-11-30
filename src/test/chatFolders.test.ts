@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mock = vi.hoisted(() => ({ viewer: 'a', changed: undefined as undefined | ((event: string, session: { user: { id: string } } | null) => void), rpc: vi.fn() }));
-vi.mock('@/lib/native', () => ({ publicOrigin: () => 'https://echats.lovable.app' }));
+vi.mock('@/lib/native', () => ({ publicOrigin: () => 'https://echats.site' }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { auth: { getUser: async () => ({ data: { user: { id: mock.viewer } } }), onAuthStateChange: (cb: typeof mock.changed) => { mock.changed = cb; } }, rpc: mock.rpc } }));
 import { getChatFolders, syncChatFolders, addChatFolder } from '@/lib/chatFolderService';
 const folder = { id: 'folder', name: 'Mine', icon: 'folder', color: 'primary', items: [] };

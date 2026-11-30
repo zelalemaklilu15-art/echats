@@ -38,7 +38,7 @@ export async function initNative() {
       try {
         const u = new URL(url);
         const web = u.protocol === 'https:' || u.protocol === 'http:';
-        if (web && !['echats.lovable.app', 'echat.app', window.location.hostname].includes(u.hostname)) return;
+        if (web && !['echats.site', 'www.echats.site', 'echats.lovable.app', window.location.hostname].includes(u.hostname)) return;
         if (!web && !['echat:', 'com.echat.app:'].includes(u.protocol)) return;
         const path = (web ? '' : u.host ? `/${u.host}` : '') + u.pathname + u.search;
         if (path && path !== "/") window.location.assign(path);
@@ -128,5 +128,5 @@ export async function registerNativePush() {
 }
 
 /** Public web address for links shared outside the app (WebView origin is https://localhost on Android). */
-export const PUBLIC_WEB_ORIGIN = "https://echats.lovable.app";
+export const PUBLIC_WEB_ORIGIN = "https://echats.site";
 export const publicOrigin = () => (isNative() ? PUBLIC_WEB_ORIGIN : window.location.origin);

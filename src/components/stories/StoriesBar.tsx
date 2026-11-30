@@ -1,3 +1,4 @@
+import { publicOrigin } from "@/lib/native";
 // @ts-nocheck
 import { useState, useEffect, useCallback, useRef } from "react";
 import { createPortal } from "react-dom";
@@ -958,7 +959,7 @@ export function StoryViewerComponent({
     const recipient = forwardChats.find(c => c.id === chatId);
     if (!story || !recipient || story.privacy !== 'everyone') return;
     try {
-      const { error } = await supabase.from('messages').insert({ chat_id: chatId,sender_id: userId,receiver_id: recipient.recipientId,content: `${window.location.origin}/stories?story=${encodeURIComponent(story.id)}`,message_type: 'text' });
+      const { error } = await supabase.from('messages').insert({ chat_id: chatId,sender_id: userId,receiver_id: recipient.recipientId,content: `${publicOrigin()}/stories?story=${encodeURIComponent(story.id)}`,message_type: 'text' });
       if (error) throw error;
       toast.success('Story link sent'); setShowForward(false); handleResume();
     } catch { toast.error('Could not forward story'); }
