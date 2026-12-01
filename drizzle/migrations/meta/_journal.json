@@ -393,6 +393,20 @@
       "when": 1796112614398,
       "tag": "0055_folder_delete_revokes_invite_access",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1796115729634,
+      "tag": "0056_private_app_error_telemetry",
+      "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1796115934728,
+      "tag": "0057_safe_error_source_locations",
+      "breakpoints": true
     }
   ]
 }

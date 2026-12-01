@@ -1,12 +1,12 @@
 import './index.css'
+import { initializeAppErrors, reportAppError, recoverModuleError } from './lib/appErrorTelemetry';
 
-const formatError = (error: unknown) => {
-  if (error instanceof Error) return `${error.name}: ${error.message}\n${error.stack ?? ""}`.trim();
-  return String(error);
-};
+initializeAppErrors();
 
 const showBootError = (error: unknown) => {
   console.error("[Boot] Application failed before React mounted:", error);
+  reportAppError(error, 'boot');
+  if (recoverModuleError(error)) return;
   const root = document.getElementById("root");
   if (!root) return;
   root.innerHTML = "";
@@ -19,46 +19,45 @@ const showBootError = (error: unknown) => {
 
   const title = document.createElement("h1");
   title.className = "text-2xl font-bold";
-  title.textContent = "Application failed to start";
+  title.textContent = "Echat";
 
   const copy = document.createElement("p");
   copy.className = "mt-3 text-sm text-muted-foreground";
-  copy.textContent = "A startup error stopped React from mounting. The full browser error is shown below.";
-
-  const pre = document.createElement("pre");
-  pre.className = "mt-4 max-h-72 overflow-auto border border-border bg-muted p-3 text-xs text-muted-foreground whitespace-pre-wrap";
-  pre.textContent = formatError(error);
+  copy.textContent = navigator.onLine ? "We couldn’t open Echat. Please try again." : "You’re offline. Check your connection and try again.";
 
   const button = document.createElement("button");
   button.type = "button";
   button.className = "mt-4 inline-flex h-10 items-center justify-center bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
-  button.textContent = "Reload app";
+  button.textContent = "Try again";
   button.addEventListener("click", () => window.location.reload());
 
-  section.append(title, copy, pre, button);
+  section.append(title, copy, button);
   main.append(section);
   root.append(main);
 };
 
 window.addEventListener("error", (event) => {
+  if (!(event instanceof ErrorEvent)) return;
   const message = String(event?.message || "");
   console.error("[WindowError]", event.error ?? message);
-  if (/Loading chunk|Failed to fetch dynamically imported module|Importing a module script failed/i.test(message)) {
-    if (!sessionStorage.getItem("__echat_chunk_reload")) {
-      sessionStorage.setItem("__echat_chunk_reload", "1");
-      location.reload();
-      return;
-    }
-  }
+  reportAppError(event.error ?? message, 'runtime');
+  if (recoverModuleError(event.error ?? message)) return;
   const root = document.getElementById("root");
   if (root && root.innerHTML.trim().length === 0) showBootError(event.error ?? message);
 });
 
 window.addEventListener("unhandledrejection", (event) => {
   console.error("[UnhandledRejection]", event.reason);
+  reportAppError(event.reason, 'promise');
+  if (recoverModuleError(event.reason)) return;
   const root = document.getElementById("root");
   if (root && root.innerHTML.trim().length === 0) showBootError(event.reason);
 });
+
+window.addEventListener('error', (event) => {
+  if (!(event.target instanceof HTMLScriptElement || event.target instanceof HTMLLinkElement)) return;
+  reportAppError('Resource failed to load', 'resource');
+}, true);
 
 const unregisterAppServiceWorkers = async () => {
   try {

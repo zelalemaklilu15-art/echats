@@ -12,6 +12,7 @@ import { Loader2, RefreshCw, Shield } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import MobileMoneyAdmin from "@/components/admin/MobileMoneyAdmin";
+import AppErrorLogs from '@/components/admin/AppErrorLogs';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 
 const SENDERS = ["support", "info", "contact", "admin", "partnerships", "sales"] as const;
@@ -223,6 +224,7 @@ export default function SuperAdmin() {
             <TabsTrigger value="wallet">Wallet</TabsTrigger>
             <TabsTrigger value="mobilemoney">Mobile Money</TabsTrigger>
             <TabsTrigger value="reports">Reports</TabsTrigger>
+            <TabsTrigger value="app-logs">App Logs</TabsTrigger>
             <TabsTrigger value="etok">eTok</TabsTrigger>
             <TabsTrigger value="communities">Channels & Groups</TabsTrigger>
             <TabsTrigger value="compose">Compose</TabsTrigger>
@@ -230,6 +232,7 @@ export default function SuperAdmin() {
             <TabsTrigger value="support">Support{tickets.filter((x) => x.status === "open").length ? ` (${tickets.filter((x) => x.status === "open").length})` : ""}</TabsTrigger>
           </TabsList>
 
+          <TabsContent value="app-logs"><AppErrorLogs key={user?.id} /></TabsContent>
           <TabsContent value="compose" className="mt-4">
             <Card className="p-4 space-y-3 max-w-2xl">
               <div className="flex flex-wrap gap-2">

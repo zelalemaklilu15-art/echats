@@ -1,5 +1,10 @@
 # Cosmic Obsidian redesign
 
+## Current request — private app error logs
+- [x] Add privacy-filtered startup/runtime reporting with bounded offline retry and server ingestion limits.
+- [x] Add super-admin-only App Logs and safe user-facing fallbacks with one-shot module recovery.
+- [x] Test privacy, recovery, permissions and real report-to-dashboard delivery (13 tests; signed-in dashboard, anonymous denial, offline retry, one-shot recovery and mobile layout verified).
+
 ## Current request — eTok loading speed
 - [x] Separate feed metadata from video downloads; prioritize visible playback and prefetch only its successor.
 - [x] Add short-lived viewer-scoped memory reuse without persistent media URLs or privacy bypasses.

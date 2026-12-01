@@ -1,4 +1,6 @@
 import React, { Component, ErrorInfo, ReactNode } from "react";
+import { reportAppError, recoverModuleError } from '@/lib/appErrorTelemetry';
+import { Button } from '@/components/ui/button';
 
 type ErrorBoundaryState = {
   hasError: boolean;
@@ -23,6 +25,8 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error("[ErrorBoundary] Uncaught React error:", error, errorInfo);
+    reportAppError(error, 'react');
+    recoverModuleError(error);
     this.setState({ error, errorInfo });
   }
 
@@ -37,36 +41,20 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
           <section className="w-full max-w-xl border border-border bg-card p-6 shadow-lg">
             <div className="space-y-4">
               <div>
-                <p className="text-sm font-medium text-destructive">Application error</p>
+                <p className="text-sm font-medium text-primary">Echat</p>
                 <h1 className="mt-2 text-2xl font-bold">Something went wrong</h1>
               </div>
 
               <p className="text-sm text-muted-foreground">
-                The app hit an unexpected error instead of loading the screen.
+                We couldn’t open this screen. Please try again.
               </p>
 
-              {this.state.error?.message && (
-                <pre className="max-h-40 overflow-auto border border-border bg-muted p-3 text-xs text-muted-foreground whitespace-pre-wrap">
-                  {this.state.error.message}
-                </pre>
-              )}
-
-              {this.state.errorInfo?.componentStack && (
-                <details className="text-xs text-muted-foreground">
-                  <summary className="cursor-pointer font-medium text-foreground">Component trace</summary>
-                  <pre className="mt-3 max-h-56 overflow-auto border border-border bg-muted p-3 whitespace-pre-wrap">
-                    {this.state.errorInfo.componentStack}
-                  </pre>
-                </details>
-              )}
-
-              <button
+              <Button
                 type="button"
                 onClick={this.reloadApp}
-                className="inline-flex h-10 items-center justify-center bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                Reload app
-              </button>
+                Try again
+              </Button>
             </div>
           </section>
         </main>
