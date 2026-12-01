@@ -49,7 +49,8 @@ Deno.serve(async (req) => {
 
     const body = (await req.json()) as Payload;
     const kind = body.kind;
-    const validKinds: Kind[] = ['direct_message', 'group_message', 'gift', 'story', 'payment_request'];
+    // Gift, story and payment-request alerts are sent only by server-side triggers.
+    const validKinds: Kind[] = ['direct_message', 'group_message'];
     if (!kind || !validKinds.includes(kind)) {
       return new Response(JSON.stringify({ error: 'Invalid notification kind' }), {
         status: 400,
@@ -97,7 +98,7 @@ Deno.serve(async (req) => {
           title: group?.name ? `${group.name}` : 'New group message',
           body: senderName === 'Hidden profile' ? 'New group message' : `${senderName}: ${preview || 'sent a message'}`,
           tag: `group-${body.groupId}`,
-          url: body.url ?? `/group/${body.groupId}`,
+          url: `/group/${body.groupId}`,
           data: { type: 'group_message', groupId: body.groupId, senderId },
         });
         sent += res.sent;
@@ -147,7 +148,7 @@ Deno.serve(async (req) => {
       title: hidden ? 'Echat' : titles[kind as Exclude<Kind, 'group_message'>],
       body: hidden ? generic[kind] : (preview || 'Open Echat to see more'),
       tag: `${kind}-${senderId}`,
-      url: body.url ?? '/',
+      url: '/chats',
       data: { type: kind, senderId },
     });
 

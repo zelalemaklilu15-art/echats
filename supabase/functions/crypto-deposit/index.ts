@@ -26,7 +26,14 @@ Deno.serve(async (req) => {
   if (!o.success) return json(o);
   if (o.invoice_url) return json({ success: true, order_id: o.order_id, invoice_url: o.invoice_url });
 
-  const origin = typeof body.return_url === 'string' && /^https?:\/\//.test(body.return_url) ? body.return_url : undefined;
+  const ALLOWED_ORIGINS = new Set(['https://echats.site', 'https://www.echats.site', 'https://echats.lovable.app']);
+  let origin = 'https://echats.site/wallet';
+  if (typeof body.return_url === 'string') {
+    try {
+      const u = new URL(body.return_url);
+      if (ALLOWED_ORIGINS.has(u.origin) || /^https:\/\/[a-z0-9-]+\.lovable\.app$/.test(u.origin)) origin = `${u.origin}/wallet`;
+    } catch { /* keep default */ }
+  }
   const res = await fetch('https://api.nowpayments.io/v1/invoice', {
     method: 'POST',
     headers: { 'x-api-key': apiKey, 'Content-Type': 'application/json' },
