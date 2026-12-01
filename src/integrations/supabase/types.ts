@@ -593,6 +593,27 @@ export type Database = {
         }
         Relationships: []
       }
+      chat_locks: {
+        Row: {
+          chat_id: string
+          created_at: string
+          pin_hash: string
+          user_id: string
+        }
+        Insert: {
+          chat_id: string
+          created_at?: string
+          pin_hash: string
+          user_id: string
+        }
+        Update: {
+          chat_id?: string
+          created_at?: string
+          pin_hash?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       chats: {
         Row: {
           created_at: string
@@ -3389,6 +3410,7 @@ export type Database = {
       is_session_2fa_ok: { Args: never; Returns: boolean }
       is_super_admin: { Args: never; Returns: boolean }
       is_username_available: { Args: { p_username: string }; Returns: boolean }
+      list_my_chat_locks: { Args: never; Returns: string[] }
       mm_deposit_claim_txid: {
         Args: { p_deposit: string; p_txid: string }
         Returns: Json
@@ -3498,6 +3520,10 @@ export type Database = {
         Args: { p_platform?: string; p_token: string; p_user_agent?: string }
         Returns: string
       }
+      remove_chat_lock: {
+        Args: { p_chat_id: string; p_pin: string }
+        Returns: boolean
+      }
       resolve_community_username: {
         Args: { p_username: string }
         Returns: Json
@@ -3595,6 +3621,10 @@ export type Database = {
           success: boolean
         }[]
       }
+      set_chat_lock: {
+        Args: { p_chat_id: string; p_pin: string }
+        Returns: undefined
+      }
       set_community_username: {
         Args: { p_id: string; p_kind: string; p_username: string }
         Returns: string
@@ -3615,6 +3645,10 @@ export type Database = {
         Returns: Json
       }
       unregister_device_token: { Args: { p_token: string }; Returns: undefined }
+      verify_chat_lock: {
+        Args: { p_chat_id: string; p_pin: string }
+        Returns: boolean
+      }
       verify_wallet_pin: {
         Args: { p_pin: string; p_user_id: string }
         Returns: boolean

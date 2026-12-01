@@ -28,48 +28,49 @@ function hashPin(pin: string): string {
   return hash.toString(36);
 }
 
-function loadLocks(): ChatLock[] {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-  } catch {
-    return [];
-  }
-}
+// Chat locks are stored server-side (hashed PIN); this in-memory set is only a
+// per-account view of which chats are locked, refreshed from the server.
+let lockedChats = new Set<string>();
+let lockedOwner: string | null = null;
 
-function saveLocks(locks: ChatLock[]): void {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(locks));
+export async function refreshChatLocks(): Promise<Set<string>> {
+  const { supabase } = await import("@/integrations/supabase/client");
+  const { data: { session } } = await supabase.auth.getSession();
+  const owner = session?.user?.id ?? null;
+  if (!owner) { lockedChats = new Set(); lockedOwner = null; return lockedChats; }
+  const { data, error } = await supabase.rpc("list_my_chat_locks");
+  if (error) throw error;
+  if (owner !== lockedOwner) unlockedSessions.clear();
+  lockedChats = new Set(((data as unknown as string[]) ?? []).map(String));
+  lockedOwner = owner;
+  try { localStorage.removeItem(STORAGE_KEY); } catch { /* legacy cache */ }
+  return lockedChats;
 }
 
 export function isChatLocked(chatId: string): boolean {
-  return loadLocks().some(l => l.chatId === chatId);
+  return lockedOwner !== null && lockedChats.has(chatId);
 }
 
-export function lockChat(chatId: string, pin: string): void {
-  const locks = loadLocks();
-  const existing = locks.findIndex(l => l.chatId === chatId);
-  const entry: ChatLock = {
-    chatId,
-    pinHash: hashPin(pin),
-    lockedAt: new Date().toISOString(),
-  };
-  if (existing >= 0) {
-    locks[existing] = entry;
-  } else {
-    locks.push(entry);
-  }
-  saveLocks(locks);
+export async function lockChat(chatId: string, pin: string): Promise<void> {
+  const { supabase } = await import("@/integrations/supabase/client");
+  const { error } = await supabase.rpc("set_chat_lock", { p_chat_id: chatId, p_pin: pin });
+  if (error) throw error;
+  lockedChats.add(chatId);
 }
 
-export function unlockChat(chatId: string): void {
-  const locks = loadLocks();
-  saveLocks(locks.filter(l => l.chatId !== chatId));
+export async function unlockChat(chatId: string, pin: string): Promise<boolean> {
+  const { supabase } = await import("@/integrations/supabase/client");
+  const { data, error } = await supabase.rpc("remove_chat_lock", { p_chat_id: chatId, p_pin: pin });
+  if (error) throw error;
+  if (data) { lockedChats.delete(chatId); unlockedSessions.delete(chatId); }
+  return !!data;
 }
 
-export function verifyChatPin(chatId: string, pin: string): boolean {
-  const locks = loadLocks();
-  const lock = locks.find(l => l.chatId === chatId);
-  if (!lock) return true; // No lock = always accessible
-  return lock.pinHash === hashPin(pin);
+export async function verifyChatPin(chatId: string, pin: string): Promise<boolean> {
+  const { supabase } = await import("@/integrations/supabase/client");
+  const { data, error } = await supabase.rpc("verify_chat_lock", { p_chat_id: chatId, p_pin: pin });
+  if (error) return false;
+  return !!data;
 }
 
 // App-level lock

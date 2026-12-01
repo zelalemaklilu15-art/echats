@@ -66,7 +66,7 @@ import { cn } from "@/lib/utils";
 import { ChatExportDialog } from "@/components/chat/ChatExportDialog";
 import { registerUndoSend, undoSend, hasPendingUndo, subscribeToUndoChanges } from "@/lib/undoSendService";
 import { isGhostModeActive } from "@/lib/ghostModeService";
-import { isChatLocked, verifyChatPin, markChatUnlocked, isChatSessionUnlocked } from "@/lib/chatLockService";
+import { isChatLocked, verifyChatPin, markChatUnlocked, isChatSessionUnlocked, refreshChatLocks } from "@/lib/chatLockService";
 import { getVerification, getBadgeConfig } from "@/lib/verificationService";
 import { isViewOnce, hasBeenViewed, markAsViewed, markAsViewOnce, isViewOnceExpired } from "@/lib/viewOnceService";
 import { QuickReplyBar } from "@/components/chat/QuickReplyBar";
@@ -202,9 +202,13 @@ const Chat = () => {
 
   // Chat lock check
   useEffect(() => {
-    if (chatId && isChatLocked(chatId) && !isChatSessionUnlocked(chatId)) {
-      setShowLockScreen(true);
-    }
+    if (!chatId) return;
+    let cancelled = false;
+    setShowLockScreen(false);
+    refreshChatLocks().then(() => {
+      if (!cancelled && isChatLocked(chatId) && !isChatSessionUnlocked(chatId)) setShowLockScreen(true);
+    }).catch(() => { /* lock list unavailable */ });
+    return () => { cancelled = true; };
   }, [chatId]);
 
   // Undo send subscription
@@ -975,14 +979,16 @@ const Chat = () => {
                     const newPin = chatLockPin + key.toString();
                     setChatLockPin(newPin);
                     if (newPin.length === 4) {
-                      if (verifyChatPin(chatId, newPin)) {
-                        markChatUnlocked(chatId);
-                        setShowLockScreen(false);
+                      const target = chatId;
+                      void verifyChatPin(target, newPin).then((ok) => {
+                        if (ok) {
+                          markChatUnlocked(target);
+                          setShowLockScreen(false);
+                        } else {
+                          toast.error("Wrong PIN");
+                        }
                         setChatLockPin("");
-                      } else {
-                        toast.error("Wrong PIN");
-                        setChatLockPin("");
-                      }
+                      });
                     }
                   }
                 }}
@@ -1103,17 +1109,17 @@ const Chat = () => {
                 onClick={() => {
                   if (!chatId) return;
                   if (isChatLocked(chatId)) {
-                    import("@/lib/chatLockService").then(({ unlockChat }) => {
-                      unlockChat(chatId);
-                      toast.success("Chat lock removed");
-                    });
+                    const pin = prompt("Enter this chat's PIN to remove the lock:");
+                    if (!pin) return;
+                    import("@/lib/chatLockService").then(({ unlockChat }) => unlockChat(chatId, pin))
+                      .then((ok) => ok ? toast.success("Chat lock removed") : toast.error("Wrong PIN"))
+                      .catch(() => toast.error("Could not remove chat lock"));
                   } else {
                     const pin = prompt("Set a 4-digit PIN:");
                     if (pin && pin.length === 4 && /^\d{4}$/.test(pin)) {
-                      import("@/lib/chatLockService").then(({ lockChat }) => {
-                        lockChat(chatId, pin);
-                        toast.success("Chat locked with PIN");
-                      });
+                      import("@/lib/chatLockService").then(({ lockChat }) => lockChat(chatId, pin))
+                        .then(() => toast.success("Chat locked with PIN"))
+                        .catch(() => toast.error("Could not lock chat"));
                     } else if (pin) {
                       toast.error("PIN must be exactly 4 digits");
                     }

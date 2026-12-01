@@ -372,6 +372,13 @@
       "when": 1796111405548,
       "tag": "0052_wallet_unlock_sessions",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1796112355989,
+      "tag": "0053_server_chat_locks",
+      "breakpoints": true
     }
   ]
 }

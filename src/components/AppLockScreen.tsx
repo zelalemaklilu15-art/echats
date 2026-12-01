@@ -114,9 +114,11 @@ export default function AppLockGate({ children }: Props) {
 
         <button className="text-sm text-primary underline underline-offset-2" onClick={() => {
           if (confirm("Forgot your PIN? You will need to sign out and back in to reset it.")) {
+            // Resetting requires signing in again; never unlock here.
             localStorage.removeItem("echat_app_lock");
-            _appUnlocked = true;
-            setLocked(false);
+            void import("@/integrations/supabase/client").then(({ supabase }) =>
+              supabase.auth.signOut().finally(() => { window.location.replace("/"); })
+            );
           }
         }}>
           Forgot PIN?
