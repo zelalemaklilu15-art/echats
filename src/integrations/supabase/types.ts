@@ -482,6 +482,35 @@ export type Database = {
           },
         ]
       }
+      chat_folder_invite_grants: {
+        Row: {
+          invite_id: string
+          item_id: string
+          kind: string
+          user_id: string
+        }
+        Insert: {
+          invite_id: string
+          item_id: string
+          kind: string
+          user_id: string
+        }
+        Update: {
+          invite_id?: string
+          item_id?: string
+          kind?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_folder_invite_grants_invite_id_fkey"
+            columns: ["invite_id"]
+            isOneToOne: false
+            referencedRelation: "chat_folder_invites"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chat_folder_invite_items: {
         Row: {
           invite_id: string
