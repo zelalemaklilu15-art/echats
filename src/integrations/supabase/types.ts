@@ -2916,6 +2916,24 @@ export type Database = {
         }
         Relationships: []
       }
+      wallet_unlock_sessions: {
+        Row: {
+          expires_at: string
+          session_id: string
+          user_id: string
+        }
+        Insert: {
+          expires_at: string
+          session_id: string
+          user_id: string
+        }
+        Update: {
+          expires_at?: string
+          session_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       wallets: {
         Row: {
           balance: number
@@ -3633,6 +3651,7 @@ export type Database = {
         }
         Returns: Json
       }
+      wallet_session_unlocked: { Args: never; Returns: boolean }
       wallet_transfer_atomic: {
         Args: {
           p_amount: number

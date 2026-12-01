@@ -50,7 +50,7 @@ const SendMoney = () => {
 
   useEffect(() => {
     walletService.getWalletBalance().then(async d => {
-      if (d.wallet) setBalance(d.wallet.balance);
+      if (d.wallet && d.wallet.balance != null) setBalance(d.wallet.balance);
       const txns = d.transactions || [];
       const seen = new Map<string, Contact>();
       for (const t of txns) {

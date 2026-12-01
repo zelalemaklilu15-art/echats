@@ -365,6 +365,13 @@
       "when": 1795683083301,
       "tag": "0051_mobile_money_withdrawals",
       "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1796111405548,
+      "tag": "0052_wallet_unlock_sessions",
+      "breakpoints": true
     }
   ]
 }

@@ -50,7 +50,7 @@ export default function BuyStars() {
   useEffect(() => {
     refreshStarsBalance().then(setStarsBalance).catch(() => {});
     walletService.getWalletBalance().then(d => {
-      if (d.wallet) setWalletBalance(d.wallet.balance);
+      if (d.wallet && d.wallet.balance != null) setWalletBalance(d.wallet.balance);
     }).catch(() => {});
   }, []);
 
@@ -70,7 +70,7 @@ export default function BuyStars() {
     {
       setStarsBalance(getStarsBalance());
       walletService.getWalletBalance(true).then(d => {
-        if (d.wallet) setWalletBalance(d.wallet.balance);
+        if (d.wallet && d.wallet.balance != null) setWalletBalance(d.wallet.balance);
       }).catch(() => {});
       toast.success(`${(selected.stars + selected.bonus).toLocaleString()} Stars added to your account!`);
       setPinOpen(false); setSelected(null);

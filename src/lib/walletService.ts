@@ -133,6 +133,9 @@ class WalletService {
     const data = response.data as WalletBalanceResponse;
     if (generation !== this.generation) throw new Error('Account changed. Please retry.');
     
+    // A locked response carries no balance or history; never cache it.
+    if ((data as { locked?: boolean }).locked) return data;
+
     // Cache the results
     this.cachedWallet = data.wallet ?? null;
     this.cachedTransactions = data.transactions ?? [];

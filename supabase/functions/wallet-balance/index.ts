@@ -63,6 +63,28 @@ Deno.serve(async (req) => {
       );
     }
 
+    // Balance and history require a recent server-verified PIN unlock for this sign-in session.
+    const { data: unlocked } = await supabaseClient.rpc('wallet_session_unlocked');
+    if (unlocked !== true) {
+      return new Response(
+        JSON.stringify({
+          wallet: {
+            id: wallet.id,
+            status: wallet.status,
+            currency: wallet.currency,
+            balance: null,
+            terms_accepted_at: wallet.terms_accepted_at,
+            created_at: wallet.created_at,
+          },
+          transactions: [],
+          stats: { monthly_received: 0, monthly_sent: 0 },
+          needs_activation: wallet.status !== 'active',
+          locked: true,
+        }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     // Get balance from ledger
     const balance = wallet.balance;
 
@@ -124,7 +146,7 @@ Deno.serve(async (req) => {
   } catch (error) {
     console.error('Balance fetch error:', error);
     return new Response(
-      JSON.stringify({ error: (error as Error).message || 'Internal server error' }),
+      JSON.stringify({ error: 'Internal server error' }),
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   }
