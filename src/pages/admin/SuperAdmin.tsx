@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { toast } from "sonner";
 import MobileMoneyAdmin from "@/components/admin/MobileMoneyAdmin";
 import AppErrorLogs from '@/components/admin/AppErrorLogs';
+import CommandCenter from '@/components/admin/CommandCenter';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 
 const SENDERS = ["support", "info", "contact", "admin", "partnerships", "sales"] as const;
@@ -220,6 +221,7 @@ export default function SuperAdmin() {
         <Tabs defaultValue="overview">
           <TabsList className="w-full overflow-x-auto justify-start">
             <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="control">Control</TabsTrigger>
             <TabsTrigger value="users">Users</TabsTrigger>
             <TabsTrigger value="wallet">Wallet</TabsTrigger>
             <TabsTrigger value="mobilemoney">Mobile Money</TabsTrigger>
@@ -232,6 +234,7 @@ export default function SuperAdmin() {
             <TabsTrigger value="support">Support{tickets.filter((x) => x.status === "open").length ? ` (${tickets.filter((x) => x.status === "open").length})` : ""}</TabsTrigger>
           </TabsList>
 
+          <TabsContent value="control"><CommandCenter key={user?.id} /></TabsContent>
           <TabsContent value="app-logs"><AppErrorLogs key={user?.id} /></TabsContent>
           <TabsContent value="compose" className="mt-4">
             <Card className="p-4 space-y-3 max-w-2xl">

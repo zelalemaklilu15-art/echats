@@ -14,6 +14,59 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_suspensions: {
+        Row: {
+          created_at: string
+          created_by: string
+          reason: string
+          until: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          reason: string
+          until?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          reason?: string
+          until?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      admin_audit_log: {
+        Row: {
+          action: string
+          admin_id: string
+          created_at: string
+          details: NonNullable<Json>
+          id: string
+          target: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          admin_id: string
+          created_at?: string
+          details?: NonNullable<Json>
+          id?: string
+          target?: string | null
+        }
+        Update: {
+          action?: string
+          admin_id?: string
+          created_at?: string
+          details?: NonNullable<Json>
+          id?: string
+          target?: string | null
+        }
+        Relationships: []
+      }
       admin_broadcasts: {
         Row: {
           body: string
@@ -282,6 +335,28 @@ export type Database = {
           release?: string
           source?: string
           stage?: string
+        }
+        Relationships: []
+      }
+      app_settings: {
+        Row: {
+          key: string
+          updated_at: string
+          updated_by: string | null
+          value: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          updated_at?: string
+          updated_by?: string | null
+          value: NonNullable<Json>
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          updated_by?: string | null
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -3204,6 +3279,23 @@ export type Database = {
         Args: { p_code?: string; p_offset?: number }
         Returns: Json
       }
+      admin_list_audit: {
+        Args: { p_limit: number }
+        Returns: {
+          action: string
+          admin_id: string
+          created_at: string
+          details: NonNullable<Json>
+          id: string
+          target: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "admin_audit_log"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       admin_list_broadcasts: {
         Args: { p_limit?: number }
         Returns: {
@@ -3239,6 +3331,22 @@ export type Database = {
           reported_at: string
           reporter_email: string
         }[]
+      }
+      admin_list_suspensions: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          created_by: string
+          reason: string
+          until: string | null
+          user_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "account_suspensions"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       admin_list_ticket_messages: {
         Args: { p_limit?: number }
@@ -3294,6 +3402,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      admin_log: {
+        Args: { p_action: string; p_details: Json; p_target: string }
+        Returns: undefined
+      }
       admin_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_recent_transactions: {
         Args: { p_limit?: number }
@@ -3330,12 +3442,24 @@ export type Database = {
         Args: { p_body: string; p_title: string }
         Returns: string
       }
+      admin_set_setting: {
+        Args: { p_key: string; p_reason: string; p_value: Json }
+        Returns: Json
+      }
       admin_set_verification: {
         Args: { p_badge: string; p_user: string }
         Returns: undefined
       }
       admin_set_wallet_status: {
         Args: { p_status: string; p_user: string }
+        Returns: undefined
+      }
+      admin_suspend_user: {
+        Args: { p_hours: number; p_reason: string; p_user: string }
+        Returns: undefined
+      }
+      admin_unsuspend_user: {
+        Args: { p_reason: string; p_user: string }
         Returns: undefined
       }
       admin_user_detail: { Args: { p_user: string }; Returns: Json }
@@ -3645,6 +3769,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      my_account_status: { Args: Record<PropertyKey, never>; Returns: Json }
       notification_identity_allowed: {
         Args: { p_subject: string; p_viewer: string }
         Returns: boolean

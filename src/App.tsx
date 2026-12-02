@@ -26,6 +26,7 @@ import WalletLockGate from "./components/WalletLockScreen";
 import { getDueReminders } from "@/lib/reminderService";
 import { checkTodaysBirthdays } from "@/lib/birthdayService";
 import OfflineBanner from "@/components/OfflineBanner";
+import AppStatusGate from "@/components/AppStatusGate";
 
 // Lazy-load every page — massively reduces initial bundle.
 const Splash = lazy(() => import("./pages/Splash"));
@@ -244,6 +245,7 @@ const AppRoutes = () => {
 
   return (
     <>
+      <AppStatusGate>
       <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/" element={isAuthenticated ? <Navigate to="/chats" replace /> : <PageTransition><Landing /></PageTransition>} />
@@ -332,6 +334,7 @@ const AppRoutes = () => {
           <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
         </Routes>
       </Suspense>
+      </AppStatusGate>
       {showBottomNav && <BottomNavigation />}
     </>
   );

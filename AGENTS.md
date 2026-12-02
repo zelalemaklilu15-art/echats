@@ -30,3 +30,4 @@
 - Push notification destinations are fixed server-side and the service worker only opens same-origin paths; clients may only request message alerts. Why: callers must not send phishing links or fake gift/payment alerts.
 - Chat locks are stored server-side (bcrypt PIN in `chat_locks`, owner-only RPCs); removing a lock needs the PIN, and app-lock "Forgot PIN" signs out instead of unlocking. Why: editing browser storage must not remove a lock.
 - App error telemetry loads before bootstrap without auth/React imports, queues only allowlisted non-identity diagnostics, and is read only via the super-admin RPC; module recovery runs once per tab/release. Why: startup failures must be observable without leaking private data or creating reload loops.
+- Maintenance/feature/suspension state changes only via audited `admin_*` RPCs. Why: admin actions must be server-authorized and traceable.
