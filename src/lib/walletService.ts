@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { supabase } from "@/integrations/supabase/client";
 import { getDeviceId } from "@/lib/walletSecurity";
+import { assertAppFeature } from '@/lib/appControls';
 
 export interface WalletData {
   id: string;
@@ -203,6 +204,8 @@ class WalletService {
     pin?: string,
     paymentRequestId?: string
   ): Promise<TransferResult> {
+    try { await assertAppFeature('wallet_transfers'); }
+    catch (error) { return { success: false, error: error instanceof Error ? error.message : 'Transfers temporarily unavailable.' }; }
     const token = await this.getAuthToken();
     
     const response = await supabase.functions.invoke('wallet-transfer', {

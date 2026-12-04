@@ -3332,6 +3332,21 @@ export type Database = {
           reporter_email: string
         }[]
       }
+      admin_list_settings: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          key: string
+          updated_at: string
+          updated_by: string | null
+          value: NonNullable<Json>
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "app_settings"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       admin_list_suspensions: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -3506,6 +3521,11 @@ export type Database = {
               topup_id: string
             }[]
           }
+      app_feature_allowed: { Args: { p_feature: string }; Returns: boolean }
+      app_operation_error: {
+        Args: { p_feature: string; p_user: string }
+        Returns: string
+      }
       can_comment_etok: { Args: { p_id: string }; Returns: boolean }
       can_read_chat_attachment: { Args: { p_name: string }; Returns: boolean }
       can_read_etok_media: { Args: { p_name: string }; Returns: boolean }
@@ -3518,6 +3538,7 @@ export type Database = {
       can_view_etok_video: { Args: { p_id: string }; Returns: boolean }
       can_view_story: { Args: { p_id: string }; Returns: boolean }
       chat_attachment_path: { Args: { p_source: string }; Returns: string }
+      check_app_feature: { Args: { p_feature: string }; Returns: Json }
       check_username: { Args: { p_username: string }; Returns: string }
       check_wallet_device: { Args: { p_device_id: string }; Returns: string }
       community_username_available: {

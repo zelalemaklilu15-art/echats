@@ -5,6 +5,7 @@ import { callLogService } from '@/lib/callLogService';
 import { pushNotificationService } from '@/lib/pushNotificationService';
 import { supabase } from '@/integrations/supabase/client';
 import { getAccessProfile, PROFILE_ACCESS_EVENT } from '@/lib/profileAccess';
+import { assertAppFeature } from '@/lib/appControls';
 import {
   joinCallPresence,
   leaveCallPresence,
@@ -425,6 +426,9 @@ export const useCallManager = ({ userId, userName, userAvatar }: UseCallManagerP
           isOutgoing: true,
         });
 
+        await assertAppFeature('calls');
+        if (!isCurrentCall(roomId)) return;
+
         // History + device ring happen immediately, independent of signalling.
         const callLogId = await callLogService
           .createCallLog({ callerId: userId, receiverId: peerId, callType, roomId })
@@ -433,6 +437,7 @@ export const useCallManager = ({ userId, userName, userAvatar }: UseCallManagerP
           if (callLogId) void callLogService.updateCallLog(callLogId, 'missed', 0);
           return;
         }
+        if (!callLogId) throw new Error('Could not authorize this call. Please try again.');
         callLogIdRef.current = callLogId;
         setActiveCallSafe(prev => prev?.roomId === roomId ? { ...prev, callLogId: callLogId || undefined } : prev);
 
@@ -553,6 +558,8 @@ export const useCallManager = ({ userId, userName, userAvatar }: UseCallManagerP
         isOutgoing: false,
       });
 
+      await assertAppFeature('calls');
+      if (!isCurrentCall(roomId)) return;
       const localStream = await webRTC.getUserMedia(incomingCall.callType);
       if (!isCurrentCall(roomId)) return;
       await webRTC.createPeerConnection(
@@ -567,7 +574,7 @@ export const useCallManager = ({ userId, userName, userAvatar }: UseCallManagerP
       // Only the authenticated receiver can establish call-based profile access.
       const { data: accepted, error: acceptanceError } = await supabase.rpc('accept_profile_call', { p_room_id: incomingCall.roomId });
       if (!isCurrentCall(roomId)) return;
-      if (acceptanceError || !accepted) console.warn('[CallManager] Could not record profile acceptance');
+      if (acceptanceError || !accepted) throw new Error('This call is no longer available.');
       if (accepted) window.dispatchEvent(new Event(PROFILE_ACCESS_EVENT));
       await signaling.sendAnswer(incomingCall.callerId, answer, incomingCall.roomId);
       if (!isCurrentCall(roomId)) return;

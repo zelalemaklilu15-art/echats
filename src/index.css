@@ -580,6 +580,13 @@
 
 /* eTok: the viewport owns the feed size, not the individual video. */
 .etok-shell { height: 100dvh; }
+.app-announcement { max-height: 30dvh; overflow-y: auto; padding-top: max(12px, env(safe-area-inset-top, 0px)); }
+.app-controlled-content { padding-top: var(--app-announcement-height, 0px); }
+.app-controlled-content > .fixed.inset-0,
+.app-controlled-content > .page-transition-in > .fixed.inset-0 {
+  top: var(--app-announcement-height, 0px);
+  height: calc(100dvh - var(--app-announcement-height, 0px));
+}
 .etok-header { padding-top: env(safe-area-inset-top, 0px); }
 .etok-feed { scroll-snap-type: y mandatory; overscroll-behavior-y: contain; }
 .etok-video-card { scroll-snap-stop: always; }

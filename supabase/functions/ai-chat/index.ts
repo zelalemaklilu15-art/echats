@@ -22,6 +22,7 @@ serve(async (req) => {
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_ANON_KEY")!,
+      { global: { headers: { Authorization: authHeader } } },
     );
     const { data: claimsData, error: claimsErr } = await supabase.auth.getClaims(
       authHeader.replace("Bearer ", ""),
@@ -33,6 +34,12 @@ serve(async (req) => {
       });
     }
 
+    const { data: feature, error: featureError } = await supabase.rpc('check_app_feature', { p_feature: 'ai_chat' });
+    if (featureError || !feature?.allowed) {
+      return new Response(JSON.stringify({ error: featureError ? 'Could not check service availability. Please try again.' : feature?.error || 'Echat AI is temporarily unavailable.' }), {
+        status: featureError ? 503 : 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
     const body = await req.json();
     const systemAppend = body.systemAppend;
 

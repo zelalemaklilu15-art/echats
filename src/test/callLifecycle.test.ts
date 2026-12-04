@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   sendOffer: vi.fn(), sendState: vi.fn(), createLog: vi.fn(), updateLog: vi.fn(),
   subscribe: vi.fn(),
   microphone: vi.fn(), camera: vi.fn(),
+  feature: vi.fn(),
 }));
 vi.mock('@/hooks/useWebRTC', () => ({ useWebRTC: () => ({
   state: {}, networkStats: {}, getUserMedia: mocks.media, createPeerConnection: mocks.createPeer,
@@ -22,6 +23,7 @@ vi.mock('@/lib/callLogService', () => ({ callLogService: {
 } }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: {
   functions: { invoke: vi.fn().mockResolvedValue({}) },
+  rpc: mocks.feature,
 } }));
 vi.mock('@/lib/profileAccess', () => ({ PROFILE_ACCESS_EVENT: 'profile-access', getAccessProfile: vi.fn().mockResolvedValue(null) }));
 vi.mock('@/lib/pushNotificationService', () => ({ pushNotificationService: { closeCallNotification: vi.fn() } }));
@@ -42,6 +44,7 @@ const props = { userId: 'self', userName: 'Self' };
 describe('call termination and redial', () => {
   beforeEach(() => {
     vi.useFakeTimers(); vi.clearAllMocks();
+    mocks.feature.mockResolvedValue({ data: { allowed: true }, error: null });
     mocks.media.mockResolvedValue({ getTracks: () => [] });
     mocks.createPeer.mockResolvedValue({}); mocks.offer.mockResolvedValue({ type: 'offer' });
     mocks.sendOffer.mockResolvedValue('room'); mocks.sendState.mockResolvedValue(undefined);
@@ -49,6 +52,25 @@ describe('call termination and redial', () => {
     mocks.microphone.mockResolvedValue(undefined); mocks.camera.mockResolvedValue(undefined);
   });
   afterEach(() => vi.useRealTimers());
+
+  it('does not capture media or ring a peer when calls are disabled', async () => {
+    mocks.feature.mockResolvedValue({ data: { allowed: false, error: 'Calls disabled' }, error: null });
+    const { result } = renderHook(() => useCallManager(props));
+    await act(async () => { await result.current.startCall('peer', 'Peer', 'voice'); });
+    expect(mocks.media).not.toHaveBeenCalled();
+    expect(mocks.createLog).not.toHaveBeenCalled();
+    expect(mocks.sendOffer).not.toHaveBeenCalled();
+    expect(result.current.errorMessage).toBe('Calls disabled');
+  });
+
+  it('does not signal a call when the server refuses its history authorization', async () => {
+    mocks.createLog.mockResolvedValue(null);
+    const { result } = renderHook(() => useCallManager(props));
+    await act(async () => { await result.current.startCall('peer', 'Peer', 'voice'); });
+    expect(mocks.media).not.toHaveBeenCalled();
+    expect(mocks.sendOffer).not.toHaveBeenCalled();
+    expect(result.current.callState).toBe('call_failed');
+  });
 
   it('stops media immediately on hangup instead of waiting for the end screen', async () => {
     const { result } = renderHook(() => useCallManager(props));

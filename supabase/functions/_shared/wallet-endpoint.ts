@@ -19,6 +19,10 @@ export function serveWalletOperation(rpc: string, args: (body: Record<string, un
       if (authError || !user) return reply({ success: false, error: 'Unauthorized' }, 401);
       const { data: twoFaOk } = await client.rpc('is_session_2fa_ok');
       if (twoFaOk !== true) return reply({ success: false, error: 'TWO_STEP_REQUIRED' });
+      if (rpc === 'wallet_transfer_atomic') {
+        const { data: feature, error: featureError } = await client.rpc('check_app_feature', { p_feature: 'wallet_transfers' });
+        if (featureError || !feature?.allowed) return reply({ success: false, error: featureError ? 'Could not check service availability. Please retry.' : feature?.error || 'Transfers temporarily unavailable.' });
+      }
       const body = await req.json();
       if (!body || typeof body !== 'object' || Array.isArray(body)) return reply({ success: false, error: 'Invalid request' }, 400);
       const { data, error } = await client.rpc(rpc, args(body, req));

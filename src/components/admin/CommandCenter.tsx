@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { RefreshCw } from "lucide-react";
 import { toast } from "sonner";
+import type { Announcement } from '@/lib/appControls';
 
 const rpc = (fn: string, args?: object) => (supabase.rpc as any).call(supabase, fn, args) as Promise<{ data: any; error: any }>;
 const FEATURES = [["etok_upload", "eTok uploads"], ["wallet_transfers", "Wallet transfers"], ["calls", "Voice & video calls"], ["ai_chat", "Echat AI"]] as const;
@@ -18,16 +19,22 @@ export default function CommandCenter() {
   const [audit, setAudit] = useState<any[]>([]);
   const [susp, setSusp] = useState<any[]>([]);
   const [form, setForm] = useState({ user: "", reason: "", hours: "" });
+  const [announcement, setAnnouncement] = useState<Announcement>({ enabled: false, title: '', message: '', expires_at: null });
+  const [loadError, setLoadError] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
-    const { data } = await supabase.from("app_settings").select("key,value");
+    const [settings, log, suspensions] = await Promise.all([rpc('admin_list_settings'), rpc('admin_list_audit', { p_limit: 100 }), rpc('admin_list_suspensions')]);
+    if (settings.error || log.error || suspensions.error) { setLoadError(true); return; }
+    setLoadError(false);
+    const data = settings.data as { key: string; value: unknown }[];
     for (const r of data ?? []) {
       if (r.key === "maintenance") setMaint(r.value as any);
       if (r.key === "features") setFeatures(r.value as any);
+      if (r.key === 'announcement') setAnnouncement(r.value as Announcement);
     }
-    setAudit((await rpc("admin_list_audit", { p_limit: 100 })).data ?? []);
-    setSusp((await rpc("admin_list_suspensions")).data ?? []);
+    setAudit(log.data ?? []);
+    setSusp(suspensions.data ?? []);
   }, []);
   useEffect(() => { load(); }, [load]);
 
@@ -36,7 +43,8 @@ export default function CommandCenter() {
     const { error } = await rpc("admin_set_setting", { p_key: key, p_value: value, p_reason: label });
     setBusy(false);
     if (error) return toast.error(error.message);
-    toast.success("Saved"); load();
+    window.dispatchEvent(new Event('app-controls-changed'));
+    toast.success("Saved"); await load();
   };
   const suspend = async () => {
     setBusy(true);
@@ -53,6 +61,7 @@ export default function CommandCenter() {
 
   return (
     <div className="mt-4 grid gap-4 lg:grid-cols-2">
+      {loadError && <div role="alert" className="lg:col-span-2 flex items-center gap-3 text-destructive"><p>Could not load controls.</p><Button variant="outline" size="sm" onClick={load}>Try again</Button></div>}
       <Card className="p-4 space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="font-semibold">Maintenance mode</h3>
@@ -67,9 +76,19 @@ export default function CommandCenter() {
         {FEATURES.map(([k, label]) => (
           <div key={k} className="flex items-center justify-between">
             <span className="text-sm">{label}</span>
-            <Switch aria-label={label} checked={features[k] !== false} disabled={busy} onCheckedChange={(v) => save("features", { ...features, [k]: v }, `${label} ${v ? "on" : "off"}`)} />
+            <Switch aria-label={label} checked={features[k] !== false} disabled={busy || loadError || !(k in features)} onCheckedChange={(v) => save("features", { [k]: v }, `${label} ${v ? "on" : "off"}`)} />
           </div>
         ))}
+      </Card>
+      <Card className="p-4 space-y-3 lg:col-span-2">
+        <div className="flex items-center justify-between gap-3"><h3 className="font-semibold">Global announcement</h3><Badge variant={announcement.enabled ? 'default' : 'secondary'}>{announcement.enabled ? 'Enabled' : 'Off'}</Badge></div>
+        <Input aria-label="Announcement title" placeholder="Title" maxLength={80} value={announcement.title} onChange={e => setAnnouncement({ ...announcement, title: e.target.value })} />
+        <Textarea aria-label="Announcement message" placeholder="Message" maxLength={300} value={announcement.message} onChange={e => setAnnouncement({ ...announcement, message: e.target.value })} />
+        <label className="block text-sm space-y-1"><span>Expires at (optional)</span><Input aria-label="Announcement expiry" type="datetime-local" value={announcement.expires_at ? new Date(new Date(announcement.expires_at).getTime() - new Date(announcement.expires_at).getTimezoneOffset() * 60000).toISOString().slice(0,16) : ''} onChange={e => setAnnouncement({ ...announcement, expires_at: e.target.value ? new Date(e.target.value).toISOString() : null })} /></label>
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" disabled={busy || loadError || !announcement.title.trim() || !announcement.message.trim()} onClick={() => save('announcement', { ...announcement, enabled: true }, 'Announcement published')}>Show announcement</Button>
+          <Button size="sm" variant="outline" disabled={busy || loadError || !announcement.enabled} onClick={() => save('announcement', { ...announcement, enabled: false }, 'Announcement removed')}>Remove announcement</Button>
+        </div>
       </Card>
       <Card className="p-4 space-y-3">
         <h3 className="font-semibold">Suspend account</h3>

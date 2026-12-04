@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { getAccessProfile, getAccessProfiles, hiddenProfile, searchAccessProfiles } from '@/lib/profileAccess';
 import { PROFILE_ACCESS_EVENT } from '@/lib/profileAccess';
 import { createFeedCache } from '@/lib/etokFeedLoading';
+import { assertAppFeature } from '@/lib/appControls';
 
 const feedCache = createFeedCache<EtokVideo[]>();
 window.addEventListener(PROFILE_ACCESS_EVENT, () => feedCache.clear());
@@ -449,6 +450,7 @@ export async function uploadVideoAsync(
 
   const { data: { user: initiatingUser } } = await supabase.auth.getUser();
   if (initiatingUser?.id !== metadata.authorId) throw new Error("Account changed. Retry the upload.");
+  await assertAppFeature('etok_upload');
   onProgress?.(10);
 
   const contentType = blob.type || "video/webm";
