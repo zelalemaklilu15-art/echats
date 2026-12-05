@@ -1,10 +1,11 @@
 # Cosmic Obsidian redesign
 
 ## Current request — advanced admin continuation
-- [ ] Enforce eTok upload, wallet transfer, calls and AI switches at server operations and entry points.
-- [ ] Add an audited global announcement with enable/disable and expiry controls; audit existing verification changes.
-- [ ] Validate authorization, disabled operations, and signed-in admin save/read-back without moving funds.
-- [ ] Force logout across all existing sessions: requires a supported session-revocation mechanism; do not present a local-only logout as revocation.
+- [x] Complete remaining verification and deploy changed ai-chat and wallet-transfer handlers; both deployments succeeded and live invalid-input calls were denied.
+- [x] Enforce eTok upload, wallet transfer, calls and AI switches at the implemented server operations and entry points (direct database/storage denial and re-enable tested).
+- [x] Add an audited global announcement with enable/disable and expiry controls; audit existing verification changes (announcement rules tested in an isolated database, not broadcast to real users).
+- [x] Validate authorization, disabled operations, and signed-in admin save/read-back without moving funds (107 focused tests passed; real admin desktop/mobile, ordinary-user 404/RPC denial, unchanged maintenance save/reload/audit and test-account badge assignment/removal verified; temporary role removed).
+- [ ] Force logout across all existing sessions — blocked: available Auth admin logout requires a target user's access token; no supported arbitrary-user session-revocation API is exposed. Banning does not revoke sessions. Do not impersonate users, mutate managed auth tables, or present a local-only logout as revocation.
 
 ## Current request — private app error logs
 - [x] Add privacy-filtered startup/runtime reporting with bounded offline retry and server ingestion limits.

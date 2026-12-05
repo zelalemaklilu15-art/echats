@@ -19,7 +19,7 @@ vi.mock('@/hooks/useCallSignaling', () => ({ useCallSignaling: () => ({
   releasePeer: vi.fn(), cancelCall: vi.fn(), sendOfferAck: vi.fn().mockResolvedValue(undefined),
 }) }));
 vi.mock('@/lib/callLogService', () => ({ callLogService: {
-  createCallLog: mocks.createLog, updateCallLog: mocks.updateLog,
+  createCallLog: mocks.createLog, updateCallLog: mocks.updateLog, updateCallLogByRoomId: mocks.updateLog,
 } }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: {
   functions: { invoke: vi.fn().mockResolvedValue({}) },

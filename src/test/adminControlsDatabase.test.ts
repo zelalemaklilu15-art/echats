@@ -8,6 +8,7 @@ beforeAll(async () => {
   db = new PGlite();
   await db.exec(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;
     CREATE SCHEMA auth; CREATE SCHEMA storage;
+    GRANT USAGE ON SCHEMA auth, storage TO authenticated;
     CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT nullif(current_setting('test.uid',true),'')::uuid $$;
     CREATE FUNCTION public.has_role(u uuid,r text) RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT u=auth.uid() AND coalesce(current_setting('test.admin',true),'false')='true' AND r='super_admin' $$;
     CREATE FUNCTION public.is_super_admin() RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT public.has_role(auth.uid(),'super_admin') $$;
@@ -66,6 +67,8 @@ describe('server-authorized admin controls', () => {
     await db.exec("UPDATE public.app_settings SET value=value||'{\"etok_upload\":false}' WHERE key='features'; SET ROLE authenticated");
     await expect(db.exec("INSERT INTO storage.objects VALUES('etok-videos')")).rejects.toThrow('row-level security');
     await db.exec("INSERT INTO storage.objects VALUES('chat-attachments')");
+    await db.exec("RESET ROLE; UPDATE public.app_settings SET value=value||'{\"etok_upload\":true}' WHERE key='features'; SET ROLE authenticated");
+    await db.exec("INSERT INTO storage.objects VALUES('etok-videos')");
   });
   it('blocks new call acceptance after the calls switch is disabled', async () => {
     await db.exec(inserts.calls);
