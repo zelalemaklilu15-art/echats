@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import MobileMoneyAdmin from "@/components/admin/MobileMoneyAdmin";
 import AppErrorLogs from '@/components/admin/AppErrorLogs';
 import CommandCenter from '@/components/admin/CommandCenter';
+import TreasuryAdmin from '@/components/admin/TreasuryAdmin';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 
 const SENDERS = ["support", "info", "contact", "admin", "partnerships", "sales"] as const;
@@ -224,6 +225,7 @@ export default function SuperAdmin() {
             <TabsTrigger value="control">Control</TabsTrigger>
             <TabsTrigger value="users">Users</TabsTrigger>
             <TabsTrigger value="wallet">Wallet</TabsTrigger>
+            <TabsTrigger value="treasury">Treasury</TabsTrigger>
             <TabsTrigger value="mobilemoney">Mobile Money</TabsTrigger>
             <TabsTrigger value="reports">Reports</TabsTrigger>
             <TabsTrigger value="app-logs">App Logs</TabsTrigger>
@@ -398,6 +400,8 @@ export default function SuperAdmin() {
           </TabsContent>
 
           <TabsContent value="mobilemoney" className="mt-4"><MobileMoneyAdmin /></TabsContent>
+
+          <TabsContent value="treasury" className="mt-4"><TreasuryAdmin key={user?.id} /></TabsContent>
 
           <TabsContent value="reports" className="mt-4 space-y-2">
             {reports.map((r) => (

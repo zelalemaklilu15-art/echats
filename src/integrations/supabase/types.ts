@@ -3473,6 +3473,10 @@ export type Database = {
         Args: { p_hours: number; p_reason: string; p_user: string }
         Returns: undefined
       }
+      admin_treasury_summary: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       admin_unsuspend_user: {
         Args: { p_reason: string; p_user: string }
         Returns: undefined
